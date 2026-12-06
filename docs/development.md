@@ -102,13 +102,14 @@ Docker runs the stack; `deploy.sh` and `docker-helper.sh` stop when it is not re
 - [`test.sh`](../scripts/test.sh) — the quality gate and the e2e, above.
 - [`init-env.sh`](../scripts/init-env.sh) — creates the settings files, above; `--force`
   replaces existing ones, hand-filled keys and the generated keys included.
-- `tools/` — hands-on tools: [`sql-helper.sh`](../scripts/tools/sql-helper.sh) (psql on the
-  stack's database: a shell, `-c`, a SQL file, row counts and rows of every table, and
-  `--backup <file>` and `--restore <file>` of the whole database; `--ec2` first acts on the
-  instance), [`lock.sh`](../scripts/tools/lock.sh) (recompiles `backend/requirements.txt` inside
-  the Dockerfile's Python image; run it after editing the dependency list) and
-  [`release.sh`](../scripts/tools/release.sh) (tags the next version and pushes the tag, which
-  the CI workflow publishes as a GitHub Release once the tests pass).
+- `tools/` — hands-on tools: [`sql-helper.sh`](../scripts/tools/sql-helper.sh) (psql on the stack's
+  database: a shell, `-c`, a SQL file, row counts and rows of every table; `--ec2` first acts on the
+  instance), [`data-helper.sh`](../scripts/tools/data-helper.sh) (backs up and restores the database
+  and the photo store together, and clones them between this machine and the instance with
+  `--clone-to-local` and `--clone-to-ec2`), [`lock.sh`](../scripts/tools/lock.sh) (recompiles
+  `backend/requirements.txt` inside the Dockerfile's Python image; run it after editing the
+  dependency list) and [`release.sh`](../scripts/tools/release.sh) (tags the next version and pushes
+  the tag, which the CI workflow publishes as a GitHub Release once the tests pass).
   [`tools/README.md`](../scripts/tools/README.md) lists them.
 
 `scripts/common.sh` holds what the scripts share: the repo paths, the help printer, the loader
@@ -151,7 +152,7 @@ http; `APP_ENV=prod` marks the session cookie Secure.
 `docker-helper.sh --ec2 --delete-stack` deletes this repo's three EC2 stacks after asking for
 each one's name: its port on the instance and its distribution. The containers and the volumes
 stay on the instance, so run `docker-helper.sh --ec2 --stop` (with `--volumes` to drop the data)
-first; `tools/sql-helper.sh --ec2 --backup <file>` keeps a copy of the database on this machine.
+first; `tools/data-helper.sh --ec2 --backup` keeps a copy of the data on this machine.
 
 The IAM user of `aws-config.sh` needs to create and delete the stacks' resources
 (CloudFormation, security group rules, CloudFront distributions), to update the host stack's SSH

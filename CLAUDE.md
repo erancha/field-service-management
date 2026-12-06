@@ -59,8 +59,10 @@ than `LICENSE_CONTACT`, the address the README and `NOTICE` give for a commercia
 - `lib/ec2.sh` — the EC2 target: a stack's deploy, SSH with an Instance Connect key, Compose
   against the instance's daemon. `lib/settings-guard.sh` — the checks behind the pre-commit
   hook. Both are the same files in every Docker Compose repo.
-- `tools/sql-helper.sh [--ec2]` — psql on the stack's database; `--counts`, `--rows`,
-  `--backup <file>`, `--restore <file>`.
+- `tools/sql-helper.sh [--ec2]` — psql on the stack's database; `--counts`, `--rows`.
+- `tools/data-helper.sh` — `[--ec2] --backup [<dir>]`, `[--ec2] --restore <dir> [--yes]`,
+  `--clone-to-local`, `--clone-to-ec2`: the database and the photo store together. On a branch
+  other than `main` the EC2 target is the branch's `-fb` stacks, so act on EC2's data from `main`.
 - `tools/lock.sh` — recompiles `backend/requirements.txt` inside the Dockerfile's Python image
   after editing the dependency list.
 - `tools/release.sh [--minor|--major]` — tags the next version and pushes the tag; CI publishes

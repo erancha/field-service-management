@@ -10,20 +10,14 @@
 #                                                    values cut to 80 characters
 #   ./scripts/tools/sql-helper.sh -f <file> [args]   run a host SQL file (streamed in via stdin)
 #   ./scripts/tools/sql-helper.sh [psql-args...]     forward args to psql, e.g. -c "SELECT 1"
-#   ./scripts/tools/sql-helper.sh --backup <file>    write the whole database to a file on this
-#                                                    machine (pg_dump custom format); refuses to
-#                                                    overwrite a file
-#   ./scripts/tools/sql-helper.sh --restore <file>   replace the database's tables with a backup's,
-#                                                    after asking to type the database's name
 #   -h, --help                                       show this help
 #
 # Examples:
 #   ./scripts/tools/sql-helper.sh -tA -c "SELECT count(*) FROM appointment;"
 #   # what --rows runs:
 #   ./scripts/tools/sql-helper.sh -f scripts/tools/sql/all-tables.sql -v rows=1 -v limit=20
-#   # move the data from this machine to the instance:
-#   ./scripts/tools/sql-helper.sh --backup backup/fsm.dump
-#   ./scripts/tools/sql-helper.sh --ec2 --restore backup/fsm.dump
+#
+# data-helper.sh backs up, restores and clones the stack's data.
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck source=../common.sh
@@ -34,22 +28,6 @@ ROWS_LIMIT=20
 
 TARGET=local
 if [[ "${1:-}" == --ec2 ]]; then TARGET=ec2; shift; fi
-
-# --backup and --restore take a file on this machine and nothing else.
-DUMP_MODE=""
-DUMP_FILE=""
-case "${1:-}" in
-  --backup|--restore)
-    DUMP_MODE="${1#--}"
-    DUMP_FILE="${2:-}"
-    [[ -n "$DUMP_FILE" && $# -eq 2 ]] || { print_help >&2; exit 2; }
-    if [[ "$DUMP_MODE" == backup ]]; then
-      [[ ! -e "$DUMP_FILE" ]] || { echo "$DUMP_FILE exists; name a new file" >&2; exit 1; }
-    else
-      [[ -f "$DUMP_FILE" ]] || { echo "Backup file not found: $DUMP_FILE" >&2; exit 1; }
-    fi
-    set -- ;;
-esac
 
 case "${1:-}" in
   -h|--help) print_help; exit 0 ;;
@@ -82,24 +60,7 @@ if [[ "$TARGET" == ec2 ]]; then use_ec2_roles; fi
 require_docker
 
 PSQL=(psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1)
-if [[ "$DUMP_MODE" == backup ]]; then
-  # Written beside the target and renamed when complete, so a failed dump leaves no file that
-  # looks like a backup. The dump holds every person's data, so only its owner may read it.
-  draft="$(mktemp "$DUMP_FILE.XXXXXX")"
-  trap 'rm -f "$draft"' ERR
-  compose exec -T db pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" --format=custom > "$draft"
-  mv "$draft" "$DUMP_FILE"
-  echo "Wrote $DUMP_FILE ($(du -h "$DUMP_FILE" | cut -f1))."
-elif [[ "$DUMP_MODE" == restore ]]; then
-  echo "This replaces every table of database '$POSTGRES_DB' ($TARGET) with the backup's."
-  read -r -p "Type the database's name to continue: " answer
-  [[ "$answer" == "$POSTGRES_DB" ]] || { echo "Not restored." >&2; exit 1; }
-  compose exec -T db pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
-    --clean --if-exists --no-owner --single-transaction < "$DUMP_FILE"
-  deploy="./scripts/deploy.sh"
-  [[ "$TARGET" == local ]] || deploy+=" --ec2"
-  echo "Restored $DUMP_FILE; restart the role processes: $deploy"
-elif [[ -n "$SQL_FILE" ]]; then
+if [[ -n "$SQL_FILE" ]]; then
   compose exec -T db "${PSQL[@]}" "$@" < "$SQL_FILE"
 elif [[ $# -eq 0 ]]; then
   # An interactive shell needs a TTY, so -T is left off.
