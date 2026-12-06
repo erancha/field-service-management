@@ -39,8 +39,10 @@ The callback is the role's own address followed by `/auth/google/callback`. On t
 derived from the request's host, so a sign-in begun on `localhost:8003` returns to `localhost:8003`.
 On EC2 it is set from the role's CloudFront address (`docker-compose.ec2.yml`), since CloudFront
 reaches the edge over plain HTTP and a derived callback would name http, which Google refuses for a
-public host. The session is a cookie signed with `SESSION_SECRET` and holds only the user id; the
-role and its approval are read from the database on every request.
+public host. The session is a cookie signed with `SESSION_SECRET` and holds only the user id; each
+role names its own (`session_technician`, `session_customer`, `session_backoffice`), since a
+browser shares cookies between the ports of `localhost` and would carry one role's session to the
+others; the role and its approval are read from the database on every request.
 
 Connecting a calendar is a second consent on the same client, from the technician app only, with its
 own callback, `/calendar/connect/callback`. It asks for two narrow scopes, `calendar.app.created` (a

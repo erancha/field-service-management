@@ -78,6 +78,17 @@ def test_session_cookie_is_not_secure_for_local_and_test(app_env):
     assert middleware.kwargs["https_only"] is False
 
 
+def test_each_role_names_its_own_session_cookie():
+    """One host's ports share cookies, so a shared name would carry a session across roles."""
+    names = set()
+    for role in ("technician", "customer", "backoffice"):
+        app = create_app(settings=_settings(fsm_role=role, session_secret="s" * 34))
+        (middleware,) = app.user_middleware
+        names.add(middleware.kwargs["session_cookie"])
+
+    assert names == {"session_technician", "session_customer", "session_backoffice"}
+
+
 def test_no_serving_role_runs_a_background_loop():
     """The loops belong to the worker deployment, so scaling any HTTP role duplicates nothing."""
     from fsm.platform.roles import DEPLOYMENTS, SERVING_ROLES, Worker

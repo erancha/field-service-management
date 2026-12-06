@@ -84,6 +84,10 @@ def create_app(
         app.add_middleware(
             SessionMiddleware,
             secret_key=settings.session_secret.get_secret_value(),
+            # A browser shares cookies between the ports of one host, so on a workstation, where
+            # the roles differ only by port, one cookie name would hand a role's session to the
+            # other two.
+            session_cookie=f"session_{settings.fsm_role}",
             https_only=settings.app_env not in ("local", "test"),
         )
 
