@@ -156,9 +156,11 @@ knob in the configuration, which is why none appears in the settings files — t
 deliberate, not an oversight.
 
 - **The Google ID token (JWT) is used once and discarded.** At `/auth/google/callback` the token's
-  signature, audience, and expiry are checked in that single moment (with a few seconds of
-  clock-skew leeway), the email is extracted, and the token is thrown away — it is never stored. Its
-  validity window is therefore Google's concern, not a setting here.
+  signature, audience, and expiry are checked in that single moment (with a minute of leeway for
+  a host whose clock runs behind Google's), the email is extracted, and the token is thrown away —
+  it is never stored. Its validity window is therefore Google's concern, not a setting here. A
+  token that fails the check sends the browser back to the sign-in page, which says the sign-in
+  did not complete; the cause is in the role process's log.
 - **The session cookie carries the user across requests, with a 14-day default lifetime.** It is a
   signed cookie holding only `user_id`, backed by no server-side record. The session middleware is
   mounted without an explicit `max_age`, so it inherits Starlette's default lifetime of 14 days;

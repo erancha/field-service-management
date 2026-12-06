@@ -11,10 +11,10 @@ from fsm.identity.domain.errors import AuthenticationError
 from fsm.identity.ports.auth import VerifiedIdentity
 
 
-# Google signs ID tokens against its own clock, so a host running slightly behind would otherwise
-# reject a freshly issued token as "used too early". A few seconds of leeway absorbs ordinary clock
-# drift without materially widening the token's validity window.
-_CLOCK_SKEW_SECONDS = 10
+# Google signs ID tokens against its own clock, so a host running behind would otherwise reject a
+# freshly issued token as "used too early". A workstation's clock drifts by tens of seconds between
+# syncs (WSL after the machine sleeps), so the leeway is a minute, against a token valid for an hour.
+_CLOCK_SKEW_SECONDS = 60
 
 
 def _default_verify(credential: str, client_id: str) -> dict:

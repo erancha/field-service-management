@@ -2,7 +2,8 @@
 
 Wiring:
 - GET  /auth/google/login    → redirect to Google authorization page (or 503 if unconfigured)
-- GET  /auth/google/callback → exchange code, verify ID token, upsert user, set session
+- GET  /auth/google/callback → exchange code, verify ID token, upsert user, set session; a token
+                               Google's check rejects redirects back to the SPA flagged
 - GET  /auth/me              → return current session user or 401
 - PATCH /auth/me             → update the caller's own profile (display_name, address, phone)
 - POST /auth/me/assist-disclaimer → record that the caller accepted the assistant disclaimer
@@ -14,6 +15,7 @@ Injectable seams on app.state allow tests to bypass real Google without patching
 """
 from __future__ import annotations
 
+import logging
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, Request
@@ -21,7 +23,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 
 from fsm.identity.adapters.repositories import SqlAlchemyUserRepository
 from fsm.identity.application.identity_service import IdentityService, SignInHost
-from fsm.identity.domain.errors import BackOfficeAccessDenied, NotFoundError
+from fsm.identity.domain.errors import AuthenticationError, BackOfficeAccessDenied, NotFoundError
 from fsm.identity.domain.phone import is_valid_phone
 from fsm.identity.ports.auth import AuthPort
 from fsm.platform.api.auth_deps import SessionUser, require_user
@@ -45,6 +47,8 @@ from fsm.platform.roles import DEPLOYMENTS
 
 router = APIRouter(prefix="/auth")
 
+_log = logging.getLogger(__name__)
+
 
 def _sign_in_host(settings) -> SignInHost:
     """Return the sign-in funnel of the role this process serves."""
@@ -56,6 +60,10 @@ def _sign_in_host(settings) -> SignInHost:
 
 _publish = publish_to_app
 
+
+# Where the browser lands after a sign-in whose token was rejected; the SPA shows the notice and
+# strips the flag.
+SIGN_IN_FAILED_URL = "/?sign_in=failed"
 
 # Sign-in owns the unprefixed oauth session keys (oauth_state, code_verifier).
 _SESSION_PREFIX = ""
@@ -125,6 +133,13 @@ async def google_callback(request: Request, code: str = "", state: str = ""):
         except BackOfficeAccessDenied:
             session.rollback()
             return JSONResponse({"detail": "Not authorised for the back office"}, status_code=403)
+        except AuthenticationError as exc:
+            # The person did nothing wrong and can only try again, so the browser goes back to the
+            # sign-in page flagged, whose wording lives in the SPA; the cause goes to the log.
+            session.rollback()
+            _log.warning("Sign-in rejected: %s", exc)
+            clear_flow_session(request, _SESSION_PREFIX)
+            return RedirectResponse(SIGN_IN_FAILED_URL, status_code=307)
         session.commit()
 
     user = sign_in_outcome.user

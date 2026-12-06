@@ -50,6 +50,8 @@ export const LANDING_DETAILS = [
 export const MORE = 'More'
 export const LESS = 'Less'
 
+export const SIGN_IN_FAILED = "Sign-in didn't complete. Please try again."
+
 export const DEMO_LINK = 'Visual walkthrough'
 /** The marks before the demo and invite links; the invite's is the same as its message's own. */
 export const DEMO_MARK = '▶️'

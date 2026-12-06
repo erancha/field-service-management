@@ -7,9 +7,9 @@ import { HomePage } from './HomePage.tsx'
 
 vi.mock('../api/auth.ts', () => ({ startGoogleSignIn: vi.fn() }))
 
-function renderSignedOut() {
+function renderSignedOut(address = '/') {
   return render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[address]}>
       <AuthContext.Provider value={{ auth: { status: 'unauthenticated' }, refresh: vi.fn() }}>
         <HomePage />
       </AuthContext.Provider>
@@ -18,6 +18,20 @@ function renderSignedOut() {
 }
 
 describe('HomePage signed out', () => {
+  it('says a sign-in the backend flagged as failed did not complete, until dismissed', async () => {
+    renderSignedOut('/?sign_in=failed')
+
+    expect(screen.getByRole('alert')).toHaveTextContent("Sign-in didn't complete. Please try again.")
+    await userEvent.click(screen.getByRole('button', { name: 'Dismiss' }))
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('shows no sign-in notice on an ordinary visit', () => {
+    renderSignedOut()
+
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
   it('heads the card with the icon, the product name and the tagline', () => {
     const { container } = renderSignedOut()
 

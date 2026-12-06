@@ -21,7 +21,8 @@ granted, else 403. Every route under `/api` needs a session, and a route that ne
   Google client is not configured ([Sign-in](sign-in.md#how-it-works)).
 - `GET /auth/google/callback` — completes it: checks the `state`, redeems the code, assigns this
   process's role and redirects to `/`; 403 at the back office for an account outside
-  `ADMIN_EMAILS`. A technician's first sign-in publishes the access request to the back office
+  `ADMIN_EMAILS`. A token that fails Google's check redirects to `/?sign_in=failed`, where the
+  sign-in page says the sign-in did not complete. A technician's first sign-in publishes the access request to the back office
   ([Live events](live-events.md#flows)).
 - `GET /auth/me` — the signed-in person: id, email, role, its approval, name, the profile fields
   and when they accepted the assistant's disclaimer, read from the database on every call.

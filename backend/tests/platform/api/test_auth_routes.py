@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import os
 from unittest.mock import MagicMock
+from urllib.parse import parse_qs, urlparse
 
 import pytest
 from alembic import command as alembic_command
@@ -18,6 +19,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from testcontainers.postgres import PostgresContainer
 
+from fsm.identity.domain.errors import AuthenticationError
 from fsm.identity.ports.auth import VerifiedIdentity
 from fsm.platform.app import create_app
 from fsm.platform.config import Settings
@@ -372,6 +374,28 @@ def test_callback_with_bad_state_returns_400(pg_session_factory):
 
     assert response.status_code == 400
     assert "state" in response.json()["detail"].lower()
+
+
+def test_callback_with_a_rejected_token_returns_to_the_sign_in_page_flagged(
+    pg_session_factory, caplog
+):
+    settings = _settings_with_google(os.environ["DATABASE_URL"])
+    adapter = MagicMock()
+    adapter.verify.side_effect = AuthenticationError("Token used too early")
+    app = create_app(session_factory=pg_session_factory, settings=settings)
+    app.state.token_exchange_override = _make_fake_token_exchange()
+    app.state.auth_adapter_override = adapter
+
+    client = TestClient(app, follow_redirects=False)
+    login = client.get("/auth/google/login")
+    state = parse_qs(urlparse(login.headers["location"]).query)["state"][0]
+    with caplog.at_level("WARNING"):
+        response = client.get(f"/auth/google/callback?code=fake-code&state={state}")
+
+    assert response.status_code == 307
+    assert response.headers["location"] == "/?sign_in=failed"
+    assert "Token used too early" in caplog.text
+    assert client.get("/auth/me").status_code == 401
 
 
 # ---------------------------------------------------------------------------

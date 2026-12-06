@@ -1,6 +1,8 @@
 import { useState } from 'react'
+import { ErrorBanner } from '../../components/ErrorBanner.tsx'
 import { SignInButton } from '../../components/SignInButton.tsx'
 import { BRAND } from '../../constants.ts'
+import { useReturnFlag } from '../../hooks/useReturnFlag.ts'
 import { withBold } from '../../utils/withBold.tsx'
 import {
   DEMO_LINK,
@@ -13,6 +15,7 @@ import {
   LANDING_STEPS,
   LESS,
   MORE,
+  SIGN_IN_FAILED,
   SOURCE_LINK,
 } from './copy.ts'
 import { demoFlashClass } from './demoFlash.ts'
@@ -30,6 +33,8 @@ const DEMO_URL = 'https://erancha.github.io/field-service-management/samples/wal
  */
 export function Landing() {
   const [expanded, setExpanded] = useState(false)
+  // Set by the backend when Google's token was rejected at /auth/google/callback.
+  const signInFailed = useReturnFlag('sign_in', 'failed')
   // Opening the sign-in explanation folds the details back, so one subject is open at a time.
   const foldOnExplain = (event: { target: EventTarget }) => {
     const toggle = (event.target as Element).closest('.sign-in-why')
@@ -73,6 +78,9 @@ export function Landing() {
         >
           {expanded ? LESS : MORE}
         </button>
+        {signInFailed.raised && (
+          <ErrorBanner message={SIGN_IN_FAILED} onDismiss={signInFailed.dismiss} />
+        )}
         <SignInButton />
       </div>
       <footer className="landing-links">
