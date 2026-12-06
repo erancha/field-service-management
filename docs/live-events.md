@@ -153,13 +153,17 @@ not discover them — the mapping is declared: each role is an `upstream` naming
 and the container port its uvicorn listens on (see [`nginx/default.conf`](../nginx/default.conf)):
 
 ```nginx
-upstream technician_backend { server technician:8001; }   # 'technician' resolves to both replicas
-upstream customer_backend   { server customer:8002; }     # 'customer' resolves to all five
-upstream backoffice_backend { server backoffice:8003; }
+resolver 127.0.0.11 valid=5s;   # Docker's name service on the compose network
+# 'technician' resolves to both replicas, 'customer' to all five
+upstream technician_backend { zone technician_backend 64k; server technician:8001 resolve; }
+upstream customer_backend   { zone customer_backend 64k;   server customer:8002 resolve; }
+upstream backoffice_backend { zone backoffice_backend 64k; server backoffice:8003 resolve; }
 ```
 
 Compose's built-in DNS resolves a service name to the IPs of all its replicas, so one `server
-technician:8001` line spreads requests across every technician process.
+technician:8001` line spreads requests across every technician process. `resolve` makes nginx
+look each name up again every few seconds, so a role's containers can be recreated, restarted
+or scaled and the edge follows them without a restart.
 
 The replicas all listen on the same port number without conflict because a port belongs to a network
 namespace, not to the machine. Each container has its own namespace and IP, so the two technicians

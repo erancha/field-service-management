@@ -20,8 +20,8 @@
 # the photo store's volume. The database is dumped live; the photo store is stopped while its
 # volume is archived or replaced, a few seconds. A restore stops the edge, the role processes and
 # the worker, so no request reads half-restored tables, and starts them again when done; the edge
-# starts last, since it looks up the roles' addresses once, when it starts. Between the two it
-# runs the schema migrations, so a backup older than the code is restored to the current schema.
+# starts last, so no request arrives before the roles are up. Between the two it runs the schema
+# migrations, so a backup older than the code is restored to the current schema.
 #
 # A clone asks once, naming the side it overwrites. It backs up the source, then the destination
 # as a safety copy, then restores the source's backup on the destination; both folders stay in
