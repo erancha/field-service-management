@@ -6,8 +6,11 @@ acts on the stack's EC2 instance. Each prints its full usage with `--help`.
 - `sql-helper.sh [--ec2]` — psql on the stack's database: a shell, `-c`, a SQL file, row counts
   and rows of every table.
 - `data-helper.sh` — backs up and restores the database and the photo store together
-  (`[--ec2] --backup [<dir>]`, `[--ec2] --restore <dir>`), and clones them between this machine
-  and the instance (`--clone-to-local`, `--clone-to-ec2`).
+  (`[--ec2] --backup [<dir>]`, `[--ec2] --restore <dir> [--yes]`), and clones them between this
+  machine and the instance (`--clone-to-local`, `--clone-to-ec2`).
+- `production.sh` — takes the stack out of production on EC2 and puts it back, data included
+  (`--down [--yes]`, `--up [<dir>]`), and keeps the GitHub repo's About in step (`--about`): the
+  "🌐 In production 🌐" mark and the website only while the stack is deployed.
 - `lock.sh` — recompiles `backend/requirements.txt` inside the Dockerfile's Python image; run it
   after editing the dependency list.
 - `release.sh [--minor|--major]` — tags the next version and pushes the tag, which the CI

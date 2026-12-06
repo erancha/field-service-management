@@ -63,6 +63,11 @@ than `LICENSE_CONTACT`, the address the README and `NOTICE` give for a commercia
 - `tools/data-helper.sh` — `[--ec2] --backup [<dir>]`, `[--ec2] --restore <dir> [--yes]`,
   `--clone-to-local`, `--clone-to-ec2`: the database and the photo store together. On a branch
   other than `main` the EC2 target is the branch's `-fb` stacks, so act on EC2's data from `main`.
+- `tools/production.sh` — `--down [--yes]` asks once, backs up the data, removes the stack from
+  the instance and deletes its three EC2 stacks; `--up [<dir>]` deploys them and restores the
+  newest `backup/production-*` folder; `--about` alone sets the GitHub About from whether the
+  stack is deployed: the "🌐 In production 🌐" mark on the description, and the customer app's
+  address as the website (`lib/github-about.sh`). It runs on `main` only.
 - `tools/lock.sh` — recompiles `backend/requirements.txt` inside the Dockerfile's Python image
   after editing the dependency list.
 - `tools/release.sh [--minor|--major]` — tags the next version and pushes the tag; CI publishes

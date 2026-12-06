@@ -106,10 +106,12 @@ Docker runs the stack; `deploy.sh` and `docker-helper.sh` stop when it is not re
   database: a shell, `-c`, a SQL file, row counts and rows of every table; `--ec2` first acts on the
   instance), [`data-helper.sh`](../scripts/tools/data-helper.sh) (backs up and restores the database
   and the photo store together, and clones them between this machine and the instance with
-  `--clone-to-local` and `--clone-to-ec2`), [`lock.sh`](../scripts/tools/lock.sh) (recompiles
-  `backend/requirements.txt` inside the Dockerfile's Python image; run it after editing the
-  dependency list) and [`release.sh`](../scripts/tools/release.sh) (tags the next version and pushes
-  the tag, which the CI workflow publishes as a GitHub Release once the tests pass).
+  `--clone-to-local` and `--clone-to-ec2`), [`production.sh`](../scripts/tools/production.sh) (takes
+  the stack out of production on EC2 and puts it back with its data, and sets the GitHub repo's
+  About to match), [`lock.sh`](../scripts/tools/lock.sh) (recompiles `backend/requirements.txt`
+  inside the Dockerfile's Python image; run it after editing the dependency list) and
+  [`release.sh`](../scripts/tools/release.sh) (tags the next version and pushes the tag, which the
+  CI workflow publishes as a GitHub Release once the tests pass).
   [`tools/README.md`](../scripts/tools/README.md) lists them.
 
 `scripts/common.sh` holds what the scripts share: the repo paths, the help printer, the loader
@@ -153,6 +155,10 @@ http; `APP_ENV=prod` marks the session cookie Secure.
 each one's name: its port on the instance and its distribution. The containers and the volumes
 stay on the instance, so run `docker-helper.sh --ec2 --stop` (with `--volumes` to drop the data)
 first; `tools/data-helper.sh --ec2 --backup` keeps a copy of the data on this machine.
+`tools/production.sh --down` runs the three in that order, the backup first, and then clears the
+"🌐 In production 🌐" mark and the website from the GitHub repo's About; `--up` deploys again,
+restores that backup and sets both. A deploy after `--down` has new CloudFront addresses, which
+the Google client must be given ([Setting up Google](sign-in.md#setting-up-google)).
 
 The IAM user of `aws-config.sh` needs to create and delete the stacks' resources
 (CloudFormation, security group rules, CloudFront distributions), to update the host stack's SSH
