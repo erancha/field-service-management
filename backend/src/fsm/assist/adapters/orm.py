@@ -27,7 +27,9 @@ class KbDocumentRow(Base):
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, nullable=False)
     filename: Mapped[str] = mapped_column(Text, nullable=False)
     media_type: Mapped[str] = mapped_column(Text, nullable=False)
-    content: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
+    # Read from the database only when a caller reads the attribute, since a document is megabytes
+    # and every other query of the table needs only its metadata.
+    content: Mapped[bytes] = mapped_column(LargeBinary, nullable=False, deferred=True)
     content_sha256: Mapped[str] = mapped_column(Text, nullable=False)
     size_bytes: Mapped[int] = mapped_column(Integer, nullable=False)
     uploaded_by: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)

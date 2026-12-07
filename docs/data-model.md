@@ -171,7 +171,10 @@ user exactly once.
 
 `KB_DOCUMENT` stores uploaded knowledge-base source documents; the vector index is derived from
 these rows so re-chunking or embedding-model changes rebuild from stored bytes without re-uploading.
-`uploaded_by` is a plain user id (no cross-context FK, per the file's stated rule).
+`uploaded_by` is a plain user id (no cross-context FK, per the file's stated rule). The bytes in
+`content` are read only when a document is opened or indexed again. Listing, finding and removing
+documents read the other columns alone, so their memory use does not grow with the documents'
+size.
 
 A triage conversation ends exactly once — solved, escalated, or abandoned — and only an escalated
 one carries a `service_call_id`. That column is a plain id, not a foreign key, because the service
