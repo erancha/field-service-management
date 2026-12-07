@@ -216,7 +216,7 @@ export function KnowledgeBasePanel() {
                     {formatWhen(d.uploaded_at)}
                   </span>
                   <button
-                    className="btn"
+                    className="btn btn-secondary"
                     disabled={busy}
                     onClick={() => {
                       setSummary(null)
@@ -256,7 +256,7 @@ export function KnowledgeBasePanel() {
             )}
           </span>
         </label>
-        <button className="btn" type="submit" disabled={!query.trim()}>
+        <button className="btn btn-secondary" type="submit" disabled={!query.trim()}>
           Search
         </button>
       </form>

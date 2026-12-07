@@ -13,6 +13,7 @@
   position: relative;
   z-index: 101;
   border-bottom: 1px solid var(--color-border);
+  box-shadow: var(--shadow);
 }
 
 /* On a wide screen each person of the scene stands on their own device, side by side, and the
@@ -74,6 +75,11 @@
    more of a page fits the phone's screen. */
 .demo-device--phone .demo-screen > * {
   zoom: 0.9;
+}
+
+/* A phone's section cards keep less padding, so the narrow screen leaves more width for text. */
+.demo-device--phone {
+  --card-padding: 1rem;
 }
 
 /* The sign-in page sizes its title and pitch by the window's width, which inside a phone frame
@@ -155,6 +161,7 @@
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
+  box-shadow: var(--shadow);
 }
 
 .demo-calendars--spotlight .demo-calendar {
@@ -205,7 +212,7 @@
   font-size: 0.75rem;
   color: #fff;
   background: var(--color-primary);
-  border-radius: 6px;
+  border-radius: var(--radius);
   animation: demo-calendar-arrive 1.2s ease-out;
 }
 
@@ -342,6 +349,11 @@
   background: var(--color-surface);
   font: inherit;
   cursor: pointer;
+}
+
+.demo-bar__speed button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
 }
 
 .demo-bar__speed button[aria-pressed='false'] {
