@@ -29,9 +29,8 @@ docs/senior-code-eval*.md
 # Third-party documents fetched to exercise the knowledge base locally: real equipment manuals are
 # copyrighted, so they stay out of this public repository. The contents are excluded rather than
 # the folder itself, since git cannot re-include a path under an excluded folder, and the published
-# walkthrough and the SSE sample stay tracked.
+# SSE sample stays tracked.
 /samples/*
-!/samples/walkthrough/
 !/samples/redis_event_bus_with_sse/
 # Local copies of previous settings files, kept for reference.
 backup/

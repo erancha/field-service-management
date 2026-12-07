@@ -1,4 +1,5 @@
 import type { CurrentUser, ProfileUpdate } from './types.ts'
+import { leaveFor, SIGN_IN_PATH } from '../navigation.ts'
 import { apiFetch, apiPatch, ApiException } from './client.ts'
 
 export async function fetchCurrentUser(): Promise<CurrentUser | null> {
@@ -24,5 +25,5 @@ export async function logout(): Promise<void> {
 
 /** Leaves for the backend's Google sign-in, which returns to this role's app when it completes. */
 export function startGoogleSignIn(): void {
-  window.location.assign('/auth/google/login')
+  leaveFor(SIGN_IN_PATH)
 }

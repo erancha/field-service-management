@@ -52,7 +52,7 @@ export const LESS = 'Less'
 
 export const SIGN_IN_FAILED = "Sign-in didn't complete. Please try again."
 
-export const DEMO_LINK = 'Visual walkthrough'
+export const DEMO_LINK = 'Playable demo'
 /** The marks before the demo and invite links; the invite's is the same as its message's own. */
 export const DEMO_MARK = '▶️'
 export const INVITE_MARK = '💬'

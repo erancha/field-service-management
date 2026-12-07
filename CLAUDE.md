@@ -63,6 +63,10 @@ than `LICENSE_CONTACT`, the address the README and `NOTICE` give for a commercia
 - `tools/data-helper.sh` — `[--ec2] --backup [<dir>]`, `[--ec2] --restore <dir> [--yes]`,
   `--clone-to-local`, `--clone-to-ec2`: the database and the photo store together. On a branch
   other than `main` the EC2 target is the branch's `-fb` stacks, so act on EC2's data from `main`.
+- `tools/demo-fixture.sh [--customer <email>] [--photo <file>] [--yes]` — records the demo's
+  `frontend/src/demo/fixture.json` and `fixture-photo.jpg` from the local stack (a real chat with
+  one customer photo and one real booking, scrubbed by `tools/demo_fixture.py`); asks to type
+  `record` first.
 - `tools/production.sh` — `--down [--yes]` asks once, backs up the data, removes the stack from
   the instance and deletes its three EC2 stacks; `--up [<dir>]` deploys them and restores the
   newest `backup/production-*` folder; `--about` alone sets the GitHub About from whether the

@@ -8,7 +8,8 @@ describes what the scripts run. Each script's header comment is its full documen
 **Contents:** [Working copy location](#working-copy-location) · [Frontend](#frontend) ·
 [Configuration](#configuration) · [Backend tests](#backend-tests) ·
 [Deployment scripts (scripts/)](#deployment-scripts-scripts) · [The EC2 stack](#the-ec2-stack) ·
-[Addresses](#addresses) · [Running the roles on the host](#running-the-roles-on-the-host)
+[Addresses](#addresses) · [Running the roles on the host](#running-the-roles-on-the-host) ·
+[The playable demo](#the-playable-demo)
 
 ## Working copy location
 
@@ -72,7 +73,8 @@ integration tests start a throwaway Postgres and object store through Testcontai
 must be running; `frontend` runs oxlint, Vitest, the TypeScript check and the Vite build. It
 needs Python 3.12+, and creates `backend/.venv` on its first run; Node.js 22 for the page. No
 test needs a model key or a Google client. The GitHub Actions workflow runs the backend and the
-frontend.
+frontend. A second workflow, `pages.yml`, publishes the demo page to GitHub Pages on every push
+to `main` ([The playable demo](#the-playable-demo)).
 
 `./scripts/test.sh e2e` is opt-in: it builds and starts the `samples/redis_event_bus_with_sse/`
 stack and checks that a message crosses two backend processes through Redis before it returns
@@ -103,15 +105,18 @@ Docker runs the stack; `deploy.sh` and `docker-helper.sh` stop when it is not re
 - [`init-env.sh`](../scripts/init-env.sh) — creates the settings files, above; `--force`
   replaces existing ones, hand-filled keys and the generated keys included.
 - `tools/` — hands-on tools: [`sql-helper.sh`](../scripts/tools/sql-helper.sh) (psql on the stack's
-  database: a shell, `-c`, a SQL file, row counts and rows of every table; `--ec2` first acts on the
-  instance), [`data-helper.sh`](../scripts/tools/data-helper.sh) (backs up and restores the database
-  and the photo store together, and clones them between this machine and the instance with
-  `--clone-to-local` and `--clone-to-ec2`), [`production.sh`](../scripts/tools/production.sh) (takes
-  the stack out of production on EC2 and puts it back with its data, and sets the GitHub repo's
-  About to match), [`lock.sh`](../scripts/tools/lock.sh) (recompiles `backend/requirements.txt`
-  inside the Dockerfile's Python image; run it after editing the dependency list) and
-  [`release.sh`](../scripts/tools/release.sh) (tags the next version and pushes the tag, which the
-  CI workflow publishes as a GitHub Release once the tests pass).
+  database: a shell, `-c`, a SQL file, row counts and rows of every table; `--ec2` first acts on
+  the instance), [`data-helper.sh`](../scripts/tools/data-helper.sh) (backs up and restores the
+  database and the photo store together, and clones them between this machine and the instance with
+  `--clone-to-local` and `--clone-to-ec2`), [`demo-fixture.sh`](../scripts/tools/demo-fixture.sh)
+  (records the playable demo's fixture from the local stack: a real chat with one customer photo
+  and one real booking, scrubbed of real names, addresses and emails),
+  [`production.sh`](../scripts/tools/production.sh) (takes the stack out of production on EC2 and
+  puts it back with its data, and sets the GitHub repo's About to match),
+  [`lock.sh`](../scripts/tools/lock.sh) (recompiles `backend/requirements.txt` inside the
+  Dockerfile's Python image; run it after editing the dependency list) and
+  [`release.sh`](../scripts/tools/release.sh) (tags the next version and pushes the tag, which
+  the CI workflow publishes as a GitHub Release once the tests pass).
   [`tools/README.md`](../scripts/tools/README.md) lists them.
 
 `scripts/common.sh` holds what the scripts share: the repo paths, the help printer, the loader
@@ -210,3 +215,27 @@ and the calendar loops with `FSM_ROLE=worker backend/.venv/bin/python -m fsm.pla
 Each process shares the stack's Redis, so live events cross them as they cross the replicas.
 `backend/.venv` comes from `./scripts/test.sh backend`. `./scripts/deploy.sh` brings the edge and
 the replicas back.
+
+## The playable demo
+
+The demo is a second page of the frontend build: `npm run dev` serves it at
+http://localhost:5173/demo.html with no stack needed, and `npm run build` writes `demo.html`
+beside `index.html` ([The playable demo](demo.md) explains the parts).
+
+**The fixture.** `frontend/src/demo/fixture.json` and `fixture-photo.jpg` are the recorded run.
+[`scripts/tools/demo-fixture.sh`](../scripts/tools/demo-fixture.sh) rewrites them from the local
+stack, which must be running with one approved customer, one approved technician whose calendar
+is connected and one administrator. It signs the customer's session with the stack's session
+secret, which never leaves the process, and runs one real triage chat with a photo
+(`--photo <file>`, by default `samples/photos/bruno-vpl-residential-platform-lift.jpg`) and one
+real booking in the technician's Google Calendar, then reads the knowledge base as the back
+office. It asks first, since the booking is real; cancel the visit afterwards in the customer
+app. It refuses `--ec2`, replaces every name, address, phone number and email address with a
+demo value, and stops without writing when a value of `secrets.sh`, an email address of
+`params.sh`, or a real person's detail would survive. `./scripts/test.sh frontend` then checks
+the file's shape.
+
+**The Pages build.** `.github/workflows/pages.yml` publishes the demo on every push to `main`
+([Hosting](demo.md#hosting) has the steps); the repo's Pages setting is "GitHub Actions". To check
+the page the way Pages serves it, build with `VITE_BASE=/field-service-management/` and serve the
+output under that path.

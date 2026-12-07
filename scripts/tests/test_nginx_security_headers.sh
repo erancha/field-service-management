@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Behavioral test for the SPA security headers in nginx/snippets/spa.conf: every SPA response —
-# index.html, hashed assets, and deep-link fallbacks — must carry X-Content-Type-Options,
+# index.html, demo.html, hashed assets, and deep-link fallbacks — must carry X-Content-Type-Options,
 # X-Frame-Options, and a Content-Security-Policy that denies framing. The caching headers those
 # location blocks already set must survive alongside (nginx drops inherited add_header directives
 # in any location that declares its own, so coexistence is exactly what can regress).
@@ -27,6 +27,7 @@ fail() { echo "FAIL: $1" >&2; exit 1; }
 # Minimal SPA payload standing in for the built frontend.
 mkdir -p "$TMP/html/assets"
 echo '<!doctype html><title>t</title>' > "$TMP/html/index.html"
+echo '<!doctype html><title>demo</title>' > "$TMP/html/demo.html"
 echo 'console.log(1)' > "$TMP/html/assets/app-test.js"
 
 # The upstream blocks resolve technician/customer/backoffice at startup; point them at loopback so
@@ -58,8 +59,9 @@ assert_header() {
     || fail "GET $path: header '$header' missing or lacks '$want'; got: $(echo "$headers" | grep -i "^$header:" || echo '<absent>')"
 }
 
-# index.html, a hashed asset, and a deep link (client-routed path served via the SPA fallback).
-for path in /index.html /assets/app-test.js /appointments; do
+# index.html, demo.html, a hashed asset, and a deep link (a client-routed path served through the
+# SPA fallback).
+for path in /index.html /demo.html /assets/app-test.js /appointments; do
   assert_header "$path" "X-Content-Type-Options" "nosniff"
   assert_header "$path" "X-Frame-Options" "DENY"
   assert_header "$path" "Content-Security-Policy" "frame-ancestors 'none'"
@@ -69,6 +71,7 @@ done
 
 # The caching contract must coexist with the security headers in the same location blocks.
 assert_header "/index.html" "Cache-Control" "no-cache"
+assert_header "/demo.html" "Cache-Control" "no-cache"
 assert_header "/assets/app-test.js" "Cache-Control" "immutable"
 echo "ok: caching headers coexist with security headers"
 

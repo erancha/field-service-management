@@ -96,6 +96,21 @@ data-fetching and SSE hooks, and component/page behaviour up to whole role pages
 customer triage chat and its streaming decode, the back-office knowledge-base panel, the booking
 flow, and the technician calendar connect/disconnect controls.
 
+### The demo's replay test
+
+`src/demo/replay.test.tsx` renders `DemoApp` and plays all six acts to the end against the stand-in
+server, at a zero pace on the demo clock, and checks the screen each act ends on. It fails on any
+request the stand-in server does not answer and on a step whose control the page no longer shows,
+which the page reports as an alert under the bar. `replay.tz.test.tsx` plays the same run in a
+second Vitest project whose worker starts in the New York time zone, so the pinned clock and the
+dates on the screens do not depend on where the tests run. The replay uses `sampleFixture.ts`, a
+small coherent run of its own, so it does not change when the recorded fixture is refreshed. Unit
+tests sit beside each demo module: the clock, the fixture's shape (the recorded `fixture.json`
+included) and its refusal of a real email address, `stateAt`, the server's routes and live events,
+the player and its steps, the run's expected length, and the cards and the playback bar; the notices
+under the bar are covered through `replay.test.tsx`. The test environment loads no images, so the
+swap of the chat photo's address for the bundled image is checked by hand in a real browser.
+
 ## Glossary
 
 | Ref | Term | Meaning |

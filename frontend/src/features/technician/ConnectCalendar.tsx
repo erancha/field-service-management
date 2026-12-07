@@ -1,4 +1,5 @@
 import { ErrorBanner } from '../../components/ErrorBanner.tsx'
+import { CALENDAR_CONNECT_PATH, leaveFor } from '../../navigation.ts'
 import { useCalendarConnectError } from '../../hooks/useCalendarConnectError.ts'
 
 type ConnectionStatus = 'loading' | 'disconnected' | 'error'
@@ -31,7 +32,15 @@ export function ConnectCalendar({ status }: ConnectCalendarProps) {
             Connect your Google Calendar to allow appointment scheduling against your real
             availability.
           </p>
-          <a href="/calendar/connect/login" className="btn btn-primary">
+          <a
+            href={CALENDAR_CONNECT_PATH}
+            className="btn btn-primary"
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
+              e.preventDefault()
+              leaveFor(CALENDAR_CONNECT_PATH)
+            }}
+          >
             Connect Google Calendar
           </a>
         </>

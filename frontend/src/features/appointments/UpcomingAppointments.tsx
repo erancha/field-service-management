@@ -4,6 +4,7 @@ import { useAppointments } from '../../hooks/useAppointments.ts'
 import { AppointmentCard } from '../../components/AppointmentCard.tsx'
 import { ErrorBanner } from '../../components/ErrorBanner.tsx'
 import { formatWhen } from '../../utils/datetime.ts'
+import { now } from '../../utils/now.ts'
 
 interface Props {
   items: UpcomingAppointment[]
@@ -20,7 +21,7 @@ const RECENT_WINDOW_MS = 24 * 60 * 60 * 1000
 // An appointment counts as freshly scheduled while its booking is under a day old, cueing the
 // customer to the one they just made.
 function isRecentlyScheduled(createdAtIso: string): boolean {
-  return Date.now() - new Date(createdAtIso).getTime() < RECENT_WINDOW_MS
+  return now().getTime() - new Date(createdAtIso).getTime() < RECENT_WINDOW_MS
 }
 
 function toAppointment(it: UpcomingAppointment): Appointment {

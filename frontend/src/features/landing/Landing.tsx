@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ErrorBanner } from '../../components/ErrorBanner.tsx'
 import { SignInButton } from '../../components/SignInButton.tsx'
-import { BRAND } from '../../constants.ts'
+import { BRAND, FAVICON_URL, SOURCE_URL } from '../../constants.ts'
 import { useReturnFlag } from '../../hooks/useReturnFlag.ts'
 import { withBold } from '../../utils/withBold.tsx'
 import {
@@ -21,14 +21,13 @@ import {
 import { demoFlashClass } from './demoFlash.ts'
 import { whatsAppInviteUrl } from './invite.ts'
 
-const SOURCE_URL = 'https://github.com/erancha/field-service-management'
-// The screenshot walkthrough of one end-to-end run, published from samples/walkthrough/.
-const DEMO_URL = 'https://erancha.github.io/field-service-management/samples/walkthrough/'
+// The playable demo, published to GitHub Pages by .github/workflows/pages.yml.
+const DEMO_URL = 'https://erancha.github.io/field-service-management/demo.html'
 
 /**
  * The signed-out page of every role app: one card in the middle of the page, under the tab's icon,
  * the product name and the tagline, that pitches the product over the sign-in button, with a
- * toggle that adds the details. Links under the card open the visual walkthrough, invite a friend
+ * toggle that adds the details. Links under the card open the playable demo, invite a friend
  * or open the source. Its markup is loan-simulator's, which the shared landing.css styles.
  */
 export function Landing() {
@@ -45,7 +44,7 @@ export function Landing() {
       <div className="landing-card" onClick={foldOnExplain}>
         <h1 className="app-heading app-heading-long">
           {/* The same file as the tab's icon, so the two cannot drift apart; decorative. */}
-          <img className="app-icon" src="/favicon.svg" alt="" /> {BRAND}
+          <img className="app-icon" src={FAVICON_URL} alt="" /> {BRAND}
         </h1>
         {/* A sibling of the heading, so the heading's accessible name stays the bare title. */}
         <p className="app-tagline landing-flash">{APP_TAGLINE}</p>

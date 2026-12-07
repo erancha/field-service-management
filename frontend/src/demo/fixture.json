@@ -1,0 +1,273 @@
+{
+  "recorded_at": "2026-12-07T14:10:09Z",
+  "people": {
+    "backoffice": {
+      "user_id": "9ec2ce1b-3a94-4652-b973-b09815935ee9",
+      "email": "backoffice@demo.example",
+      "role": "ADMIN",
+      "role_status": "APPROVED",
+      "name": "Back office",
+      "display_name": null,
+      "address": null,
+      "phone": null,
+      "assist_disclaimer_accepted_at": null
+    },
+    "technician": {
+      "user_id": "3de024ae-d17b-4f00-853b-f8d0dada85c8",
+      "email": "technician@demo.example",
+      "role": "TECHNICIAN",
+      "role_status": "APPROVED",
+      "name": "Yossi Cohen",
+      "display_name": "Yossi Cohen",
+      "address": "12 HaYarkon St, Tel Aviv",
+      "phone": "050-555-0101",
+      "assist_disclaimer_accepted_at": null
+    },
+    "customer": {
+      "user_id": "248f7c3e-0692-4609-8507-772da6c76bf0",
+      "email": "customer@demo.example",
+      "role": "CUSTOMER",
+      "role_status": "APPROVED",
+      "name": "Dana Levi",
+      "display_name": null,
+      "address": "12 HaYarkon St, Tel Aviv",
+      "phone": "050-555-0102",
+      "assist_disclaimer_accepted_at": "2026-12-07T14:00:03.068953+00:00"
+    }
+  },
+  "kb_status": {
+    "enabled": true,
+    "embedding_model": "openai:text-embedding-3-small",
+    "needs_reindex": false
+  },
+  "documents": [
+    {
+      "id": "f507d6a9-9b47-4666-93c1-71a21e18a788",
+      "filename": "bruno-vpl-3100-vertical-platform-lift-operators-manual.pdf",
+      "size_bytes": 1556110,
+      "uploaded_at": "2026-12-07T14:04:42.660861+00:00",
+      "chunk_count": 68
+    }
+  ],
+  "upload": {
+    "phase_seconds": {
+      "extract": 2,
+      "index": 4
+    },
+    "progress": [
+      {
+        "phase": "extracting",
+        "done": 1,
+        "total": 4
+      },
+      {
+        "phase": "extracting",
+        "done": 2,
+        "total": 4
+      },
+      {
+        "phase": "extracting",
+        "done": 3,
+        "total": 4
+      },
+      {
+        "phase": "extracting",
+        "done": 4,
+        "total": 4
+      },
+      {
+        "phase": "indexing",
+        "done": 17,
+        "total": 68
+      },
+      {
+        "phase": "indexing",
+        "done": 34,
+        "total": 68
+      },
+      {
+        "phase": "indexing",
+        "done": 51,
+        "total": 68
+      },
+      {
+        "phase": "indexing",
+        "done": 68,
+        "total": 68
+      }
+    ]
+  },
+  "conversation_id": "6cf11898-bdd6-48c1-84d9-e3b55fe1a79a",
+  "photo": {
+    "id": "353e4f30-902b-4978-b9ff-2dc697e6aee0",
+    "filename": "bruno-vpl-residential-platform-lift.jpg",
+    "size_bytes": 1515947
+  },
+  "turns": [
+    {
+      "customer_text": "Hi, the Bruno VPL-3100 platform lift beside our front steps stops about halfway up and beeps. It will not move until I turn the key off and on again.",
+      "reply": "That looks like a Bruno VPL-3100 vertical platform lift, and the photo shows it clearly. Does it stop at the same point in the travel every time?",
+      "done": {
+        "status": "ACTIVE",
+        "question": {
+          "start": 89,
+          "end": 145
+        },
+        "service_call": null,
+        "sources": [
+          {
+            "id": "f507d6a9-9b47-4666-93c1-71a21e18a788",
+            "filename": "bruno-vpl-3100-vertical-platform-lift-operators-manual.pdf",
+            "page": 8
+          }
+        ]
+      }
+    },
+    {
+      "customer_text": "It always stops at the same spot. The rail is clean there, nothing is under the platform, the gate is closed and the emergency stop is pulled out. It started this morning; yesterday it worked fine.",
+      "reply": "Good — that rules out the gate, E-stop and an obstruction, and a stop at the same spot each time points to the controller. Press the emergency stop, wait five seconds and pull it out again. Does it then go all the way up?",
+      "done": {
+        "status": "ACTIVE",
+        "question": {
+          "start": 190,
+          "end": 221
+        },
+        "service_call": null,
+        "sources": [
+          {
+            "id": "f507d6a9-9b47-4666-93c1-71a21e18a788",
+            "filename": "bruno-vpl-3100-vertical-platform-lift-operators-manual.pdf",
+            "page": 8
+          }
+        ]
+      }
+    },
+    {
+      "customer_text": "I pressed the emergency stop, waited five seconds and pulled it out again. It still stops halfway. Please send a technician.",
+      "reply": "The controller reset ruled that out too, and anything further is inside the drive unit — that's a technician's job. I'm opening a service call with the model and the mid-travel stop and beep noted; you'll be asked to pick a visit slot next.\n\n",
+      "done": {
+        "status": "ESCALATED",
+        "question": null,
+        "service_call": {
+          "id": "55fa888a-abeb-4585-a060-e20342cfc990",
+          "description": "Problem:\n- Stops mid-travel with beep\n- Lift rises about halfway, stops and beeps, then will not move again until the key switch is cycled off and on. Began this morning after working normally the day before.\n\nAction items:\n- Inspect the drive unit and retrieve any controller fault codes.\n- Bring VPL-3100 drive and controller diagnostic tools and common spares.\n\nTriage summary:\n- Equipment: Bruno VPL-3100 vertical platform lift.\n- Suspected cause: Undetermined; likely internal to the drive unit, as the external interlocks and a controller reset were eliminated. It stops at the same point in travel on every run.\n\nSteps ruled out:\n- Rail at the stop point inspected clean - rules out debris on rail.\n- Nothing under the platform - rules out obstruction.\n- Gate confirmed closed - rules out gate interlock.\n- Emergency stop confirmed pulled out - rules out E-stop engaged.\n- E-stop pressed, held five seconds and released - rules out a latched controller fault clearable by reset."
+        },
+        "sources": [
+          {
+            "id": "f507d6a9-9b47-4666-93c1-71a21e18a788",
+            "filename": "bruno-vpl-3100-vertical-platform-lift-operators-manual.pdf",
+            "page": 8
+          }
+        ]
+      }
+    }
+  ],
+  "slots": [
+    {
+      "technician_id": "3de024ae-d17b-4f00-853b-f8d0dada85c8",
+      "technician_name": "Yossi Cohen",
+      "start": "2026-12-08T09:00:00+02:00",
+      "end": "2026-12-08T10:00:00+02:00"
+    },
+    {
+      "technician_id": "3de024ae-d17b-4f00-853b-f8d0dada85c8",
+      "technician_name": "Yossi Cohen",
+      "start": "2026-12-08T10:00:00+02:00",
+      "end": "2026-12-08T11:00:00+02:00"
+    },
+    {
+      "technician_id": "3de024ae-d17b-4f00-853b-f8d0dada85c8",
+      "technician_name": "Yossi Cohen",
+      "start": "2026-12-08T11:00:00+02:00",
+      "end": "2026-12-08T12:00:00+02:00"
+    },
+    {
+      "technician_id": "3de024ae-d17b-4f00-853b-f8d0dada85c8",
+      "technician_name": "Yossi Cohen",
+      "start": "2026-12-08T12:00:00+02:00",
+      "end": "2026-12-08T13:00:00+02:00"
+    },
+    {
+      "technician_id": "3de024ae-d17b-4f00-853b-f8d0dada85c8",
+      "technician_name": "Yossi Cohen",
+      "start": "2026-12-08T13:00:00+02:00",
+      "end": "2026-12-08T14:00:00+02:00"
+    }
+  ],
+  "appointment": {
+    "id": "d48c1163-bd18-4cf9-bd56-8b23790b7d2c",
+    "service_call_id": "55fa888a-abeb-4585-a060-e20342cfc990",
+    "technician_id": "3de024ae-d17b-4f00-853b-f8d0dada85c8",
+    "customer_id": "248f7c3e-0692-4609-8507-772da6c76bf0",
+    "start": "2026-12-08T09:00:00+02:00",
+    "end": "2026-12-08T10:00:00+02:00",
+    "status": "SCHEDULED"
+  },
+  "upcoming": {
+    "id": "d48c1163-bd18-4cf9-bd56-8b23790b7d2c",
+    "service_call_id": "55fa888a-abeb-4585-a060-e20342cfc990",
+    "technician_id": "3de024ae-d17b-4f00-853b-f8d0dada85c8",
+    "customer_id": "248f7c3e-0692-4609-8507-772da6c76bf0",
+    "start": "2026-12-08T07:00:00Z",
+    "end": "2026-12-08T08:00:00Z",
+    "status": "SCHEDULED",
+    "details": null,
+    "problem": "Problem:\n- Stops mid-travel with beep\n- Lift rises about halfway, stops and beeps, then will not move again until the key switch is cycled off and on. Began this morning after working normally the day before.\n\nAction items:\n- Inspect the drive unit and retrieve any controller fault codes.\n- Bring VPL-3100 drive and controller diagnostic tools and common spares.\n\nTriage summary:\n- Equipment: Bruno VPL-3100 vertical platform lift.\n- Suspected cause: Undetermined; likely internal to the drive unit, as the external interlocks and a controller reset were eliminated. It stops at the same point in travel on every run.\n\nSteps ruled out:\n- Rail at the stop point inspected clean - rules out debris on rail.\n- Nothing under the platform - rules out obstruction.\n- Gate confirmed closed - rules out gate interlock.\n- Emergency stop confirmed pulled out - rules out E-stop engaged.\n- E-stop pressed, held five seconds and released - rules out a latched controller fault clearable by reset.",
+    "headline": "Stops mid-travel with beep",
+    "summary": [
+      {
+        "heading": "Problem",
+        "bullets": [
+          "Stops mid-travel with beep",
+          "Lift rises about halfway, stops and beeps, then will not move again until the key switch is cycled off and on. Began this morning after working normally the day before."
+        ],
+        "fields": []
+      },
+      {
+        "heading": "Action items",
+        "bullets": [
+          "Inspect the drive unit and retrieve any controller fault codes.",
+          "Bring VPL-3100 drive and controller diagnostic tools and common spares."
+        ],
+        "fields": []
+      },
+      {
+        "heading": "Triage summary",
+        "bullets": [],
+        "fields": [
+          [
+            "Equipment",
+            "Bruno VPL-3100 vertical platform lift."
+          ],
+          [
+            "Suspected cause",
+            "Undetermined; likely internal to the drive unit, as the external interlocks and a controller reset were eliminated. It stops at the same point in travel on every run."
+          ]
+        ]
+      },
+      {
+        "heading": "Steps ruled out",
+        "bullets": [
+          "Rail at the stop point inspected clean - rules out debris on rail.",
+          "Nothing under the platform - rules out obstruction.",
+          "Gate confirmed closed - rules out gate interlock.",
+          "Emergency stop confirmed pulled out - rules out E-stop engaged.",
+          "E-stop pressed, held five seconds and released - rules out a latched controller fault clearable by reset."
+        ],
+        "fields": []
+      }
+    ],
+    "technician_name": "Yossi Cohen",
+    "customer_name": "Dana Levi",
+    "address": "12 HaYarkon St, Tel Aviv",
+    "photos": [
+      {
+        "id": "353e4f30-902b-4978-b9ff-2dc697e6aee0",
+        "filename": "bruno-vpl-residential-platform-lift.jpg",
+        "size_bytes": 1515947
+      }
+    ],
+    "created_at": "2026-12-07T14:10:10.071726Z"
+  },
+  "calendar_id": "demo-calendar"
+}

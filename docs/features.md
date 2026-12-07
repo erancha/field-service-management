@@ -2,7 +2,7 @@
 
 This document details what each role sees, surface by surface, behind the parts that
 [Architecture](architecture.md) summarizes: sign-in, booking, the calendar sync, notifications,
-the customer's triage assistant, the knowledge base and the deployment.
+the customer's triage assistant, the knowledge base, the playable demo and the deployment.
 
 **Contents:** [Sign-in and roles](#sign-in-and-roles) ·
 [Booking and scheduling](#booking-and-scheduling) ·
@@ -10,7 +10,7 @@ the customer's triage assistant, the knowledge base and the deployment.
 [Notifications](#notifications) ·
 [The customer's triage assistant](#the-customers-triage-assistant) ·
 [Photos in the chat](#photos-in-the-chat) · [Knowledge base](#knowledge-base) ·
-[Deployment](#deployment)
+[The playable demo](#the-playable-demo) · [Deployment](#deployment)
 
 ## Sign-in and roles
 
@@ -23,7 +23,7 @@ Signed out, every role's app opens on the same landing page: one card with the p
 name and tagline, a short pitch and three numbered steps from the customer's side, a "More"
 toggle that adds the details, and the "Sign in with Google" button. Under the button, a "Why sign
 in with Google?" toggle explains why signing in with Google is safe and links to Google's own help
-page. Links under the card open the visual walkthrough (screenshots of one end-to-end run),
+page. Links under the card open the [playable demo](#the-playable-demo),
 invite a friend through WhatsApp with the app's own address in the message, and open the source
 on GitHub. The app's top bar appears only after sign-in.
 
@@ -163,6 +163,48 @@ plate, a display error code, the state of a part.
 The back office uploads the documents the assistant answers from. An upload is chunked, embedded,
 and indexed into pgvector; a byte-identical re-upload is rejected rather than indexed twice; and the
 panel stays usable as the library grows.
+
+## The playable demo
+
+`demo.html` plays one recorded run on the real screens of the three apps, with no stack running
+and no sign-in, at https://erancha.github.io/field-service-management/demo.html and beside the
+app on every stack's edge. It starts by itself and runs six acts in two scenes. On a wide
+screen each person works on their own device: the back office on a tablet beside the
+technician's phone while the technician gets access, then the customer's phone beside the
+technician's and the customer's calendars while the customer books. The device in use runs the
+app, and each other device keeps the last screen its person left. On a phone, the device in use
+fills the screen. Each person signs in on their first act only:
+
+1. **Back office loads the knowledge base**: signs in, uploads one more manual and watches it
+   move through its ingest states, then opens the document list the assistant answers from.
+2. **Technician asks for access**: signs in and waits on the screen that holds an unapproved
+   technician.
+3. **Back office approves the technician**: the request waits in the back office's list, beside
+   the technician's waiting screen, until the back office approves it.
+4. **Technician connects the calendar**: the waiting screen admits the technician by itself when
+   the approval arrives, then the technician saves a phone number and connects Google Calendar.
+5. **Customer books a visit**: signs in, accepts the assistant's limits, enters an address and a
+   phone number, attaches a photo to the first line of a triage chat, answers until the assistant
+   escalates to a visit and books a slot. The visit appears in both calendars as it is booked.
+6. **The visit lands in both calendars**: the customer's schedule lists the visit, and the
+   calendars beside the phone are set forward, with the visit on the technician's and on the
+   customer's.
+
+A bar, the same as on the other demo pages, offers play, pause and resume in one button, speed
+(1× or 2×) and arrows to the previous and the next act, with the time played of the run's length
+and a progress line under it; once the run ends, the button replays it. While the run plays the app ignores the visitor's clicks and keys, so it cannot be derailed; only the Tab
+key still moves focus, so a keyboard visitor can reach the bar. The end of the run frees the app.
+After that the visitor can click around, and anything only a server could do (a new chat,
+another photo, a cancellation, opening a source document) answers "Not available in the demo."
+
+Google's own screens are plain cards over the device that left for Google, saying what Google
+shows at that step: the account chooser names the role signing in and the consent lists the two
+permissions the app asks for. The two
+calendars show the visit's day, its title, time and address, and no other event, since the run
+records none. Before each click the control is ringed for a moment, each reply stays on screen
+long enough to read, and each act's result stays a few seconds. The names, addresses and email
+addresses in the run are made up. [The playable demo](demo.md) describes how the page is
+built.
 
 ## Deployment
 

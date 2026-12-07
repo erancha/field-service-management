@@ -1,5 +1,5 @@
 import { useAuth } from '../auth/authContext.ts'
-import { BRAND } from '../../constants.ts'
+import { BRAND, FAVICON_URL } from '../../constants.ts'
 import { AccountMenu } from './AccountMenu.tsx'
 
 interface AppShellProps {
@@ -21,7 +21,7 @@ export function AppShell({ children }: AppShellProps) {
     <>
       <header className="app-shell__bar">
         <div className="app-shell__brand">
-          <img className="app-shell__logo" src="/favicon.svg" alt="" />
+          <img className="app-shell__logo" src={FAVICON_URL} alt="" />
           {BRAND}
         </div>
         {auth.status === 'authenticated' && <AccountMenu user={auth.user} />}

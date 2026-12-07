@@ -8,9 +8,12 @@ resolves the issue or escalates it to a booked visit. Customers, technicians and
 each have an app of their own, and bookings land on the technicians' Google Calendars. The stack
 runs under Docker Compose, on one machine or on an EC2 instance behind CloudFront.
 
-A [**visual walkthrough**](https://erancha.github.io/field-service-management/samples/walkthrough/)
-shows it running without deploying anything: annotated screenshots from one uninterrupted session,
-starting on an empty database and ending with a booked appointment in two Google Calendars.
+A [**playable demo**](https://erancha.github.io/field-service-management/demo.html) shows it
+running without deploying anything: one recorded run of six acts, from the back office loading
+the knowledge base to a booked visit in the customer's and the technician's calendars, played on
+the app's own screens with pause, speed and a skip to the previous or next act. The app itself
+is easily deployable with one command, on a local machine or to an EC2 instance: see
+[Scripts](#scripts).
 
 **Contents:** [Overview](#overview) · [Tech stack](#tech-stack) · [Architecture](#architecture) ·
 [Getting started](#getting-started) · [Scripts](#scripts) · [Details](#details) ·
@@ -137,8 +140,11 @@ Each script's header comment is its full documentation, and `--help` prints it.
   rejected connect and re-consent
 - [Development & deployment](docs/development.md) — the settings files, the tests, the scripts,
   the EC2 stack and the addresses
-- [Testing](docs/testing.md) — what each test layer proves
-- [Decisions](docs/adr/) — one record per decision: the EC2 deployment
+- [The playable demo](docs/demo.md) — how the demo page is built over a stand-in server, its
+  fixture and its publishing
+- [Testing](docs/testing.md) — what each test layer proves, the demo's replay test included
+- [Decisions](docs/adr/) — one record per decision: the EC2 deployment, the demo's stand-in
+  server
 
 ## License
 

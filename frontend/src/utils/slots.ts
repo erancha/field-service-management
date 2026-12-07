@@ -1,3 +1,5 @@
+import { now } from './now.ts'
+
 // The booking and reschedule flows both offer slots over the same upcoming window.
 export const SEARCH_DAYS = 7
 
@@ -8,8 +10,8 @@ export function isoDate(d: Date): string {
 }
 
 export function searchWindow(): { date_from: string; date_to: string } {
-  const from = new Date()
-  const to = new Date()
+  const from = now()
+  const to = now()
   to.setDate(to.getDate() + (SEARCH_DAYS - 1))
   return { date_from: isoDate(from), date_to: isoDate(to) }
 }

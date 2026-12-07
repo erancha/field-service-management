@@ -85,21 +85,21 @@ describe('HomePage signed out', () => {
     expect(more).toHaveAttribute('aria-expanded', 'false')
   })
 
-  it('links under the card to the walkthrough, the WhatsApp invite and the source', () => {
+  it('links under the card to the demo, the WhatsApp invite and the source', () => {
     const { container } = renderSignedOut()
 
     const footer = container.querySelector('main.landing > footer.landing-links') as HTMLElement
     const links = within(footer).getAllByRole('link')
     expect(links).toHaveLength(3)
-    const [walkthrough, invite, source] = links
-    expect(walkthrough).toHaveAccessibleName('Visual walkthrough')
-    expect(walkthrough.querySelector('.link-mark')).toHaveTextContent('▶️')
-    expect(walkthrough).toHaveAttribute(
+    const [demo, invite, source] = links
+    expect(demo).toHaveAccessibleName('Playable demo')
+    expect(demo.querySelector('.link-mark')).toHaveTextContent('▶️')
+    expect(demo).toHaveAttribute(
       'href',
-      'https://erancha.github.io/field-service-management/samples/walkthrough/',
+      'https://erancha.github.io/field-service-management/demo.html',
     )
-    expect(walkthrough).toHaveAttribute('target', '_blank')
-    expect(walkthrough).toHaveAttribute('rel', 'noreferrer')
+    expect(demo).toHaveAttribute('target', '_blank')
+    expect(demo).toHaveAttribute('rel', 'noreferrer')
     expect(invite).toHaveAccessibleName('Invite friends on WhatsApp')
     expect(invite.querySelector('.link-mark')).toHaveTextContent('💬')
     expect(invite).toHaveAttribute('target', '_blank')

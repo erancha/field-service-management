@@ -1,17 +1,16 @@
 # Architecture
 
 This document details the architecture the [README](../README.md#architecture) summarizes: the
-Compose services the stack runs, sign-in and live events, the calendar sync, the edge on EC2,
-where the data lives and how the code is laid out. Each section is a summary that links the topic
-document holding the detail; each decision has a record under [adr/](adr/). How to run the stack
-is in [Development & deployment](development.md), and how each part is tested in
-[Testing](testing.md).
+Compose services, sign-in and live events, the calendar sync, the edge on EC2, the demo, where the
+data lives and the code's layout. Each section summarizes and links the topic document with the
+detail; each decision has a record under [adr/](adr/). Running the stack is in
+[Development & deployment](development.md), the tests in [Testing](testing.md).
 
 **Contents:** [One body of code, several entry points](#one-body-of-code-several-entry-points) ·
 [The entry points](#the-entry-points) · [Sign-in and live events](#sign-in-and-live-events) ·
 [Calendar sync](#calendar-sync) · [Configuration](#configuration) · [The edge](#the-edge) ·
-[Host or guest on EC2](#host-or-guest-on-ec2) · [Storage](#storage) ·
-[Codebase structure](#codebase-structure)
+[Host or guest on EC2](#host-or-guest-on-ec2) · [The playable demo](#the-playable-demo) ·
+[Storage](#storage) · [Codebase structure](#codebase-structure)
 
 ## One body of code, several entry points
 
@@ -112,6 +111,13 @@ it as guests, each with its own port and CloudFront distribution. The technician
 instance unless `EC2_HOST_STACK` names another repo's host stack
 ([ADR 0002](adr/0002-any-docker-repo-can-host-the-instance.md)).
 
+## The playable demo
+
+`demo.html` is a second page of the same Vite build: the app's own components over a stand-in
+server that runs inside the page and answers from one recorded run, while a player clicks and
+types on the real screens through six acts. [The playable demo](demo.md) has the parts, and
+[ADR 0003](adr/0003-demo-over-a-stand-in-server.md) why a stand-in server.
+
 ## Storage
 
 Every table, its keys and the integrity guarantees the database enforces (no double-booking, the
@@ -135,11 +141,10 @@ The backend is a modular monolith whose bounded contexts never import each other
 - `backend/` — `src/fsm/` with the contexts `assist`, `identity`, `scheduling`,
   `google_calendar` and `notifications`, the composition root `platform`, and `shared` and
   `core`; `alembic/` migrations, its tests and the Dockerfile.
-- `frontend/` — the React page.
+- `frontend/` — the React page, and the playable demo under `src/demo/`.
 - `nginx/` — the edge's configuration and its Dockerfile, which bakes in the built page.
 - `scripts/` — the operational scripts and `common.sh`, which they share
   ([Development & deployment](development.md#deployment-scripts-scripts)).
-- `samples/` — the cross-process event sample that `./scripts/test.sh e2e` runs, sample
-  knowledge-base documents and photos, and the visual walkthrough.
+- `samples/` — the event sample that `./scripts/test.sh e2e` runs, and sample documents and photos.
 - `docs/` — this document, the topic documents and `adr/`.
-- `.github/workflows/` — the CI workflow.
+- `.github/workflows/` — the CI workflow, and `pages.yml`, which publishes the demo.

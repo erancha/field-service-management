@@ -1,0 +1,488 @@
+/* The demo page's own parts: the playback bar, the stage, Google's cards and the held app. They
+   take the app's colors, radius and shadow from global.css, so they read as part of the app. */
+
+/* The page is the window's height: the bar keeps the top and the stage fills the rest. */
+.demo-page {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+.demo-chrome {
+  flex: none;
+  position: relative;
+  z-index: 101;
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* On a wide screen each person of the scene stands on their own device, side by side, and the
+   calendars stand in a column beside the customer's phone; the devices take the height left, so
+   the whole scene is in view at once. */
+.demo-stage-frame {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.demo-stage {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+  padding: 0.75rem 1.5rem 1rem;
+  background: var(--color-bg);
+}
+
+.demo-device {
+  margin: 0;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.demo-device--phone {
+  flex: none;
+  width: min(24.375rem, 100%);
+}
+
+/* On a tall window a phone keeps a phone's proportions rather than stretching to its height; the
+   tablet and the calendars stop at the same height. The tablet takes the width the phone leaves. */
+.demo-screen,
+.demo-device__glass {
+  max-height: 45rem;
+}
+
+/* Holds the live device's screen and, while the run is at Google, Google's screen over it. */
+.demo-device__glass {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.demo-device--tablet {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* A phone shows its pages a little smaller than the app's own size, about 14.4px for 16px, so
+   more of a page fits the phone's screen. */
+.demo-device--phone .demo-screen > * {
+  zoom: 0.9;
+}
+
+/* The sign-in page sizes its title and pitch by the window's width, which inside a phone frame
+   is wider than the phone; these are the sizes it takes on a phone 390px wide. */
+.demo-device--phone .landing .app-heading {
+  font-size: 1.95rem;
+}
+
+.demo-device--phone .landing .app-heading-long {
+  font-size: 1.22rem;
+}
+
+.demo-device--phone .landing .landing-card {
+  padding: 20px 22px;
+}
+
+.demo-device--phone .landing .sign-in-button {
+  align-self: center;
+  width: calc(100% - var(--sign-in-pulse));
+  padding-inline: 2.5rem;
+}
+
+.demo-device__owner {
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.demo-device--live .demo-device__owner {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+/* A device's glass, in which the app or a still scrolls. The transform makes the screen the frame
+   of the app's own full-window layers (the sign-in page is one), so they fill the device rather
+   than the window, and a control the app scrolls into view scrolls only the screen. */
+.demo-screen {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+  transform: translateZ(0);
+  background: var(--color-bg);
+  border: 0.625rem solid #1f2937;
+  border-radius: 1.75rem;
+}
+
+.demo-device--tablet .demo-screen {
+  border-width: 0.75rem;
+  border-radius: 1.25rem;
+}
+
+.demo-device--live .demo-screen {
+  box-shadow: 0 0 0 3px var(--color-primary);
+}
+
+.demo-still {
+  opacity: 0.55;
+  filter: grayscale(0.4);
+}
+
+.demo-calendars {
+  flex: 0 1 32rem;
+  min-width: 20rem;
+  min-height: 0;
+  max-height: calc(45rem + 1.6rem);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.demo-calendar {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0.75rem 1rem;
+  overflow: hidden;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.demo-calendars--spotlight .demo-calendar {
+  box-shadow: 0 0 0 3px var(--color-primary);
+}
+
+.demo-calendar__caption,
+.demo-calendar__day {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.demo-calendar__owner {
+  margin: 0.25rem 0 0;
+  font-size: 1rem;
+}
+
+.demo-calendar__day {
+  margin-block-end: 0.5rem;
+  font-size: 0.875rem;
+}
+
+/* One row per hour; the visit sits over the rows, from its start to its end. */
+.demo-calendar__hours {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: repeat(var(--hours), 1fr);
+}
+
+.demo-calendar__hour {
+  padding-top: 2px;
+  border-top: 1px solid var(--color-border);
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.demo-calendar__event {
+  position: absolute;
+  left: 3.5rem;
+  right: 0;
+  top: calc(var(--from) / var(--hours) * 100%);
+  min-height: calc(var(--length) / var(--hours) * 100%);
+  padding: 0.25rem 0.5rem;
+  overflow: hidden;
+  font-size: 0.75rem;
+  color: #fff;
+  background: var(--color-primary);
+  border-radius: 6px;
+  animation: demo-calendar-arrive 1.2s ease-out;
+}
+
+.demo-calendar__event p {
+  margin: 0;
+}
+
+.demo-calendar__event-title {
+  font-weight: 600;
+}
+
+@keyframes demo-calendar-arrive {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .demo-calendar__event {
+    animation: none;
+  }
+
+  .demo-screen {
+    scroll-behavior: auto;
+  }
+}
+
+/* A narrow screen shows the device in use alone, edge to edge, still named above it, and the
+   calendars over its lower part while they are spotlit. */
+@media (max-width: 56rem) {
+  .demo-stage {
+    gap: 0;
+    padding: 0;
+  }
+
+  .demo-device:not(.demo-device--live) {
+    display: none;
+  }
+
+  .demo-screen,
+  .demo-device__glass,
+  .demo-calendars {
+    max-height: none;
+  }
+
+  .demo-device--live {
+    flex: 1;
+    width: 100%;
+    max-width: none;
+  }
+
+  .demo-device__owner {
+    padding-top: 0.25rem;
+  }
+
+  .demo-screen,
+  .demo-device--tablet .demo-screen {
+    border: none;
+    border-radius: 0;
+  }
+
+  .demo-device--live .demo-screen {
+    box-shadow: none;
+  }
+
+  .google-card__backdrop {
+    border-radius: 0;
+  }
+
+  .demo-calendars {
+    display: none;
+  }
+
+  .demo-calendars--spotlight {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 100;
+    display: flex;
+    width: auto;
+    max-height: 70dvh;
+    padding: 1rem;
+    background: color-mix(in srgb, var(--color-text) 35%, transparent);
+  }
+}
+
+/* The control the player is about to click. */
+[data-demo-pointed] {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 8px color-mix(in srgb, var(--color-primary) 25%, transparent);
+  transition: outline-color 0.2s, box-shadow 0.2s;
+}
+
+/* The bar is the one on the other demo pages: the play button, the speed as one segmented
+   control whose pressed rate is greyed, the arrows to the previous and next act, and the time at
+   the far end, over a progress line. It wraps onto further rows on a narrow phone rather than
+   widen the page. */
+.demo-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: var(--color-surface);
+  font-size: 0.875rem;
+}
+
+.demo-bar .btn {
+  padding: 0.25rem 0.75rem;
+}
+
+.demo-bar .demo-bar__step {
+  padding: 0.25rem 0.6rem;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.demo-bar__play {
+  min-width: 5rem;
+}
+
+.demo-bar__speed {
+  display: inline-flex;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.demo-bar__speed button {
+  height: 2rem;
+  padding: 0 0.625rem;
+  border: 0;
+  background: var(--color-surface);
+  font: inherit;
+  cursor: pointer;
+}
+
+.demo-bar__speed button[aria-pressed='false'] {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.demo-bar__speed button[aria-pressed='true'] {
+  background: var(--color-border);
+  color: var(--color-text-muted);
+  cursor: default;
+}
+
+.demo-bar__time {
+  margin-inline-start: auto;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.demo-progress {
+  height: 3px;
+  background: var(--color-border);
+}
+
+.demo-progress > div {
+  height: 100%;
+  background: var(--color-primary);
+}
+
+.demo-notices:empty {
+  display: none;
+}
+
+.demo-notices {
+  padding: 0 1rem 0.5rem;
+  background: var(--color-surface);
+  font-size: 0.875rem;
+}
+
+.demo-notices p {
+  margin: 0.5rem 0 0;
+}
+
+.demo-notices__notice,
+.demo-notices__failure {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.75rem;
+  border-radius: var(--radius);
+}
+
+.demo-notices__notice {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+
+.demo-notices__failure {
+  background: var(--color-error-bg);
+  border: 1px solid var(--color-error-border);
+  color: var(--color-danger);
+}
+
+.demo-notices__close {
+  margin-inline-start: auto;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--color-text-muted);
+  font-size: 1rem;
+}
+
+/* While the run plays, only the player acts on the app: a visitor's clicks pass it by, and
+   DemoApp swallows the keys. */
+.demo-held {
+  pointer-events: none;
+}
+
+/* Google's screens cover the device that left for Google, as Google's page takes over that
+   device's browser. They sit at the device's bottom, below the button that left, as a phone's
+   sheet rises. The bar stays usable, so the run can be paused while one shows. */
+.google-card__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 1.75rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 1rem;
+  background: color-mix(in srgb, var(--color-text) 35%, transparent);
+}
+
+.google-card {
+  width: min(24rem, 100%);
+  padding: 1.25rem 1.5rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.google-card__caption {
+  margin: 0 0 0.75rem;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.google-card__title {
+  margin: 0 0 0.5rem;
+  font-size: 1.125rem;
+}
+
+.google-card__title::first-letter {
+  text-transform: uppercase;
+}
+
+.google-card__account {
+  margin: 0;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.google-card__list {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+}
+
+.google-card__event {
+  padding: 0.5rem 0.75rem;
+  border-inline-start: 4px solid var(--color-primary);
+  background: var(--color-bg);
+  border-radius: var(--radius);
+}
+
+.google-card__event p {
+  margin: 0;
+}
+
+.google-card__event-title {
+  font-weight: 600;
+}
