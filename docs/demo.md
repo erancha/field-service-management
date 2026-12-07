@@ -53,14 +53,15 @@ All under `frontend/src/demo/` unless named otherwise.
   expected length (each step's waits at the pace, summed per act), the notices under it, the hold
   on the app's clicks and keys while the run plays, and the plain cards that stand in for Google's
   screens.
-- **Stage** (`DemoStage.tsx`, `CalendarPanel.tsx`): each person of the act's scene on a device,
-  a tablet for the back office and a phone for the others, and in the booking scene two
-  calendars that stand in for Google Calendar. One copy of the app runs, on the device of the
-  person whose turn it is. When it moves on, the device it leaves keeps a still of its markup,
-  without ids, so no label of the running app resolves into it. A device with no still, after a
-  jump or before its person appears, shows the signed-out page. The calendars show the visit once
-  the server has booked it. On a screen narrower than 56rem only the device in use shows, and the
-  calendars show over it while act 6 sets them forward.
+- **Stage** (`DemoStage.tsx`, `CalendarPanel.tsx`): each person of the act's scene on a device, a
+  tablet for the back office and a phone for the others, and in the booking scene two calendars
+  that stand in for Google Calendar. A device joins the stage at its person's first act, so act 1
+  shows the back office's tablet alone and the technician's phone joins it in act 2. One copy of
+  the app runs, on the device of the person whose turn it is. When it moves on, the device it
+  leaves keeps a still of its markup, without ids, so no label of the running app resolves into
+  it. A device with no still, after a jump past its person's acts, shows the signed-out page. The
+  calendars show the visit once the server has booked it. On a screen narrower than 56rem only the
+  device in use shows, and the calendars show over it while act 6 sets them forward.
 - **Seams in the app**: `navigation.ts` routes every departure for Google (sign-in and the
   calendar connection) through one function the demo replaces, `utils/now.ts` is the app's one
   source of time, and `AppRoutes.tsx` holds the routes without the router. Outside the demo,

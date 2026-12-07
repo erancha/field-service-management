@@ -169,8 +169,8 @@ panel stays usable as the library grows.
 `demo.html` plays one recorded run on the real screens of the three apps, with no stack running
 and no sign-in, at https://erancha.github.io/field-service-management/demo.html and beside the
 app on every stack's edge. It starts by itself and runs six acts in two scenes. On a wide
-screen each person works on their own device: the back office on a tablet beside the
-technician's phone while the technician gets access, then the customer's phone beside the
+screen each person works on their own device: the back office on a tablet, joined by the
+technician's phone once the technician's first act begins, then the customer's phone beside the
 technician's and the customer's calendars while the customer books. The device in use runs the
 app, and each other device keeps the last screen its person left. On a phone, the device in use
 fills the screen. Each person signs in on their first act only:

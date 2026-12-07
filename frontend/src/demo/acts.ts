@@ -2,11 +2,11 @@
  * The six acts of the recorded run as lists of steps, which the player performs on the real
  * page. Every value a step types or looks for comes from the fixture.
  *
- * The acts play in two scenes. In the first, the back office's tablet and the technician's phone
- * stand side by side while the technician gets access; in the second, the customer's phone stands
- * beside the technician's and the customer's calendars while the customer books a visit. Each act
- * opens by handing the screen to the person it is about; a person signs in on their first act
- * only, and nobody signs out.
+ * The acts play in two scenes. In the first, the back office's tablet stands alone while the
+ * knowledge base loads, and the technician's phone joins it while the technician gets access; in
+ * the second, the customer's phone stands beside the technician's and the customer's calendars
+ * while the customer books a visit. Each act opens by handing the screen to the person it is
+ * about; a person signs in on their first act only, and nobody signs out.
  *
  * Building blocks: the Scene, Step and GoogleCardProps types, DEVICES (each person's device and
  * scene), and actsOf, which builds the six acts.

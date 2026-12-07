@@ -1,19 +1,18 @@
 /**
- * The scene the run plays in: each person of the scene on their own device, and in the booking
- * scene the customer's calendar above the technician's, beside them.
+ * The scene the run plays in: each person on stage (rolesOf) on their own device, and in the
+ * booking scene the customer's calendar above the technician's, beside them.
  *
  * One device runs the real app, passed in as children; every other device shows a still of the
  * screen its person left, dimmed and closed to the mouse, keyboard and screen readers. A device
- * with no still yet (its person has not appeared, or the run jumped past them) shows the
- * signed-out page, as the device would before its person signs in. On a narrow screen only the
- * device in use shows, and the calendars show over it while they are spotlit (demo.css). Google's
- * screens, passed in as overlay, show over the device in use, which is the one that left for
- * Google.
+ * with no still (the run jumped past its person's acts) shows the signed-out page, as the device
+ * would before its person signs in. On a narrow screen only the device in use shows, and the
+ * calendars show over it while they are spotlit (demo.css). Google's screens, passed in as
+ * overlay, show over the device in use, which is the one that left for Google.
  */
 import type { ReactNode } from 'react'
 import { MemoryRouter } from 'react-router-dom'
 import { Landing } from '../features/landing/Landing.tsx'
-import { DEVICES, type Scene } from './acts.ts'
+import { DEVICES, type ActScript, type Scene } from './acts.ts'
 import { CalendarPanel, type CalendarVisit } from './CalendarPanel.tsx'
 import type { RoleKey } from './fixture.ts'
 
@@ -25,9 +24,17 @@ const ROLE_LABELS: Record<RoleKey, string> = {
   customer: 'customer',
 }
 
-/** The people of a scene, in the order their devices stand. */
-export const rolesOf = (scene: Scene): RoleKey[] =>
-  ROLE_ORDER.filter((role) => DEVICES[role].scene === scene)
+/**
+ * The people on stage during an act, in the order their devices stand: those of the act's scene
+ * whose first act, the first to hand the screen to them, has begun. A device joins the scene when
+ * its person enters, so the scene opens on the person who starts it.
+ */
+export function rolesOf(acts: ActScript[], act: number): RoleKey[] {
+  const firstAct = (role: RoleKey): number =>
+    acts.findIndex(({ steps }) => steps.some((s) => s.do === 'switch' && s.role === role)) + 1
+  const { scene } = acts[act - 1]
+  return ROLE_ORDER.filter((role) => DEVICES[role].scene === scene && firstAct(role) <= act)
+}
 
 /** A copy of the screen's markup with no ids, so no label of the live app resolves into it. */
 export function stillOf(screen: HTMLElement): string {
@@ -39,6 +46,7 @@ export function stillOf(screen: HTMLElement): string {
 
 export function DemoStage({
   scene,
+  people,
   live,
   names,
   stills,
@@ -49,7 +57,8 @@ export function DemoStage({
   children,
 }: {
   scene: Scene
-  /** The person whose device runs the app; it is one of the scene's people. */
+  people: RoleKey[]
+  /** The person whose device runs the app; it is one of people. */
   live: RoleKey
   names: Record<RoleKey, string>
   stills: Partial<Record<RoleKey, string>>
@@ -61,7 +70,7 @@ export function DemoStage({
 }) {
   return (
     <div className={`demo-stage demo-stage--${scene}`}>
-      {rolesOf(scene).map((role) => {
+      {people.map((role) => {
         const { device } = DEVICES[role]
         const label = ROLE_LABELS[role]
         const who = names[role].toLowerCase() === label ? names[role] : `${names[role]}, ${label}`

@@ -195,7 +195,7 @@ export function DemoApp({
     return { names, visit }
   })
   const scene = acts[current - 1].scene
-  const people = rolesOf(scene)
+  const people = rolesOf(acts, current)
   const live = active !== null && people.includes(active) ? active : people[0]
 
   useEffect(() => {
@@ -217,6 +217,7 @@ export function DemoApp({
       <div ref={stageRef} className="demo-stage-frame">
         <DemoStage
           scene={scene}
+          people={people}
           live={live}
           names={names}
           stills={stills}
