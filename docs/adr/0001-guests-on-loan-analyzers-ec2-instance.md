@@ -1,4 +1,4 @@
-# 0001. Guests on loan-simulator's EC2 instance, one CloudFront distribution per role
+# 0001. Guests on loan-analyzer's EC2 instance, one CloudFront distribution per role
 
 - Status: Accepted
 - Date: 2026-11-16
@@ -9,12 +9,12 @@ The stack ran only on a workstation under Docker Compose. Google takes a plain-h
 only for `localhost`, so a hosted stack needs https, and the role apps are told apart by origin: a
 sign-in's role comes from the app it completes at, and the session cookie belongs to one host. A
 deployment of its own (instance, domain, Route 53, Let's Encrypt) was written but never run.
-loan-simulator runs an ARM EC2 instance behind CloudFront from a CloudFormation template every
+loan-analyzer runs an ARM EC2 instance behind CloudFront from a CloudFormation template every
 Docker Compose repo shares, which takes one origin port per stack and admits other stacks as guests.
 
 ## Decision
 
-`deploy.sh --ec2` deploys the shared template three times, as guests of loan-simulator's stack:
+`deploy.sh --ec2` deploys the shared template three times, as guests of loan-analyzer's stack:
 `field-service-management-tech`, `-app` and `-admin`, one per role, and then runs the one Compose
 stack on that instance.
 
@@ -30,8 +30,8 @@ stack on that instance.
 ## Consequences
 
 - No instance, domain or certificate to pay for or renew; the footprint is three ports, three
-  distributions and three of the host's four guest slots, and loan-simulator's stack goes first.
-- The instance has 2 GB beside loan-simulator's stack, so `docker-compose.ec2.yml` runs one
+  distributions and three of the host's four guest slots, and loan-analyzer's stack goes first.
+- The instance has 2 GB beside loan-analyzer's stack, so `docker-compose.ec2.yml` runs one
   replica per role there, and a 1 GB swap file absorbs bursts; locally the replicas stay.
 - CloudFront ends a response that sends nothing for 30 seconds: the event stream sends a comment
   every 15 seconds, but a knowledge-base upload or re-index answers only once indexing ends.

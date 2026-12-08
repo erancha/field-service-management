@@ -3,7 +3,7 @@
 Field Service Management: a FastAPI modular monolith (package `fsm` in `backend/src`) that runs as
 a process per role (technician, customer, back office) plus a calendar worker, behind an nginx edge
 that serves the React page in `frontend/` on a port per role. Layout, layers and parts:
-docs/architecture.md. It is a Docker Compose repo, aligned with loan-simulator, the group's
+docs/architecture.md. It is a Docker Compose repo, aligned with loan-analyzer, the group's
 reference repo. The checkout belongs on the WSL ext4 filesystem, not under `/mnt/c`;
 docs/development.md explains the cost.
 

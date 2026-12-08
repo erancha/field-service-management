@@ -5,9 +5,9 @@
 
 ## Context
 
-[ADR 0001](0001-guests-on-loan-simulators-ec2-instance.md) made the three role stacks guests of
-loan-simulator's stack, and the committed `stack-params.sh` named that host. A person who cloned
-this repo without loan-simulator had no such stack, so `deploy.sh --ec2` stopped on a missing host.
+[ADR 0001](0001-guests-on-loan-analyzers-ec2-instance.md) made the three role stacks guests of
+loan-analyzer's stack, and the committed `stack-params.sh` named that host. A person who cloned
+this repo without loan-analyzer had no such stack, so `deploy.sh --ec2` stopped on a missing host.
 Which repos share an instance is a choice of each deployment, not a property of a repo.
 
 ## Decision

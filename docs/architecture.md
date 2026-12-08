@@ -100,7 +100,7 @@ The edge is the one way into the stack: the `nginx` service, with a port per rol
 ([The edge](api.md#the-edge-nginx-service)), and on EC2 a CloudFront distribution per role in front
 of it. There each role is a CloudFormation stack, `field-service-management-tech`, `-app` and
 `-admin`, which opens the role's port to CloudFront and adds the role's distribution
-([ADR 0001](adr/0001-guests-on-loan-simulators-ec2-instance.md)).
+([ADR 0001](adr/0001-guests-on-loan-analyzers-ec2-instance.md)).
 [The EC2 stack](development.md#the-ec2-stack) has what `deploy.sh --ec2` deploys and how images
 and settings reach the instance.
 

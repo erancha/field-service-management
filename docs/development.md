@@ -192,7 +192,7 @@ edge port needs the same change in the Google client's redirect URIs
 ([Sign-in](sign-in.md#setting-up-google)). On the EC2 instance each edge port is the origin of
 its role's CloudFront distribution, where only CloudFront reaches it, and the data services stay
 on the instance's loopback interface. None of these ports is one the other stacks on the instance
-publish: loan-simulator's 8100 to 8102, home-finance-agent's 8010 and 5434, amex-agent's 8020 and
+publish: loan-analyzer's 8100 to 8102, home-finance-agent's 8010 and 5434, amex-agent's 8020 and
 cal-agent's 8030.
 
 ## Running the roles on the host

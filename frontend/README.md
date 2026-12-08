@@ -57,4 +57,4 @@ Code under `src/` is organized by responsibility, with `features/` split one fol
   page text)
 - `test/` — vitest setup (jest-dom matchers, per-test DOM cleanup)
 - `styles/` — global CSS, and `landing.css`, the landing page's stylesheet, copied byte for byte
-  from loan-simulator and edited only there
+  from loan-analyzer and edited only there

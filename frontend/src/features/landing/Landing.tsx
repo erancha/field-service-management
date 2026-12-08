@@ -28,7 +28,7 @@ const DEMO_URL = 'https://erancha.github.io/field-service-management/demo.html'
  * The signed-out page of every role app: one card in the middle of the page, under the tab's icon,
  * the product name and the tagline, that pitches the product over the sign-in button, with a
  * toggle that adds the details. Links under the card open the playable demo, invite a friend
- * or open the source. Its markup is loan-simulator's, which the shared landing.css styles.
+ * or open the source. Its markup is loan-analyzer's, which the shared landing.css styles.
  */
 export function Landing() {
   const [expanded, setExpanded] = useState(false)
