@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 import { AuthContext } from '../features/auth/authContext.ts'
+import { DEMO_HINT } from '../features/landing/copy.ts'
+import { DEMO_URL } from '../features/landing/Landing.tsx'
 import { HomePage } from './HomePage.tsx'
 
 vi.mock('../api/auth.ts', () => ({ startGoogleSignIn: vi.fn() }))
@@ -44,6 +46,9 @@ describe('HomePage signed out', () => {
     // The name is long, so the heading takes the size that keeps it on one line on a phone.
     expect(heading).toHaveClass('app-heading-long')
     expect(screen.getByText('AI-assisted service calls')).toHaveClass('app-tagline')
+    // Of the card, only the demo link and the sign-in button flash.
+    expect(screen.getByText('AI-assisted service calls')).not.toHaveClass('landing-flash')
+    expect(screen.getByRole('button', { name: 'More' })).not.toHaveClass('landing-flash')
     // The build makes no stamp, so no line names the build.
     expect(container.querySelector('.app-version')).toBeNull()
   })
@@ -51,7 +56,7 @@ describe('HomePage signed out', () => {
   it('pitches the product in plain lines and three numbered steps', () => {
     const { container } = renderSignedOut()
 
-    expect(container.querySelectorAll('.landing-pitch')).toHaveLength(2)
+    expect(container.querySelectorAll('.landing-pitch')).toHaveLength(1)
     expect(screen.getByText('Report a fault in a chat.').tagName).toBe('STRONG')
     const steps = container.querySelectorAll('.landing-steps > li')
     expect(steps).toHaveLength(3)
@@ -85,30 +90,45 @@ describe('HomePage signed out', () => {
     expect(more).toHaveAttribute('aria-expanded', 'false')
   })
 
-  it('links under the card to the demo, the WhatsApp invite and the source', () => {
+  it("marks a browser's first visit on the landing page, so the demo link flashes first", () => {
+    const { container } = renderSignedOut()
+
+    expect(container.querySelector('main.landing')).toHaveClass('landing-first-visit')
+  })
+
+  it('links the demo inside the card, at the end of the why-sign-in line', () => {
+    const { container } = renderSignedOut()
+
+    const demo = container.querySelector('.landing-card .sign-in-why-row > a') as HTMLElement
+    expect(demo).toHaveAccessibleName('Demo')
+    expect(demo).toHaveClass('demo-link', 'landing-flash')
+    expect(demo).toHaveAttribute('href', DEMO_URL)
+    expect(demo).toHaveAttribute('title', DEMO_HINT)
+    expect(demo).toHaveAttribute('target', '_blank')
+    expect(demo).toHaveAttribute('rel', 'noreferrer')
+  })
+
+  it('links under the card to the WhatsApp invite and the source', () => {
     const { container } = renderSignedOut()
 
     const footer = container.querySelector('main.landing > footer.landing-links') as HTMLElement
-    const links = within(footer).getAllByRole('link')
-    expect(links).toHaveLength(3)
-    const [demo, invite, source] = links
-    expect(demo).toHaveAccessibleName('Playable demo')
-    expect(demo.querySelector('.link-mark')).toHaveTextContent('▶️')
-    expect(demo).toHaveAttribute(
-      'href',
-      'https://erancha.github.io/field-service-management/demo.html',
-    )
-    expect(demo).toHaveAttribute('target', '_blank')
-    expect(demo).toHaveAttribute('rel', 'noreferrer')
+    const [invite, source, ...rest] = within(footer).getAllByRole('link')
+    expect(rest).toHaveLength(0)
     expect(invite).toHaveAccessibleName('Invite friends on WhatsApp')
     expect(invite.querySelector('.link-mark')).toHaveTextContent('💬')
     expect(invite).toHaveAttribute('target', '_blank')
     expect(invite).toHaveAttribute('rel', 'noreferrer')
     const url = new URL(invite.getAttribute('href') as string)
     expect(`${url.origin}${url.pathname}`).toBe('https://wa.me/')
-    const paragraphs = (url.searchParams.get('text') as string).split('\n\n')
+    const message = url.searchParams.get('text') as string
+    const paragraphs = message.split('\n\n')
     expect(paragraphs[0]).toMatch(/^Hi! 👋 I got a recommendation for Field Service Management/)
-    expect(paragraphs[paragraphs.length - 1]).toMatch(new RegExp(`\n${window.location.origin}$`))
+    // Each address sits right under the line that leads into it, in a paragraph of its own.
+    expect(paragraphs.slice(-2)).toEqual([
+      `🎁 Free to use:\n${window.location.origin}`,
+      `▶️ There's also a short demo, no sign-up needed:\n${DEMO_URL}`,
+    ])
+    expect(message).not.toContain('Google account')
     expect(source).toHaveAccessibleName('Source code on GitHub')
     expect(source).toHaveAttribute('href', 'https://github.com/erancha/field-service-management')
     expect(source).toHaveAttribute('target', '_blank')

@@ -20,12 +20,15 @@ technician, and admin — and a role comes from the per-role edge that completed
 from client input. An admin approves a technician before they can be booked.
 
 Signed out, every role's app opens on the same landing page: one card with the product's icon,
-name and tagline, a short pitch and three numbered steps from the customer's side, a "More"
+name and tagline, a one-line pitch and three numbered steps from the customer's side, a "More"
 toggle that adds the details, and the "Sign in with Google" button. Under the button, a "Why sign
 in with Google?" toggle explains why signing in with Google is safe and links to Google's own help
-page. Links under the card open the [playable demo](#the-playable-demo),
-invite a friend through WhatsApp with the app's own address in the message, and open the source
-on GitHub. The app's top bar appears only after sign-in.
+page; the same line ends with "Demo", the link to the [playable demo](#the-playable-demo), so a
+phone's first screen shows it. On a browser's first visit the demo link flashes twice before the
+sign-in button; on later visits the button flashes first. Links under the card invite a friend
+through WhatsApp, with the app's own address under a free-use line and the demo's address in a
+paragraph of its own, and open the source on GitHub. The app's top bar appears only after
+sign-in.
 
 ## Booking and scheduling
 

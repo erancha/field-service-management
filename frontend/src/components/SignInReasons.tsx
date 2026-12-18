@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { type ReactNode, useEffect, useRef } from 'react'
 import { withBold } from '../utils/withBold.tsx'
 
 // Google's help page "How Sign in with Google helps you share data safely". It carries no
@@ -30,14 +30,17 @@ const POINTS = [
  * in with Google is safe for a visitor who does not know this site, ending with a link to
  * Google's own account of it. The sign-in button owns whether it is open, since it frames itself
  * while it is. A close button at the end of the toggle's line closes it too, and the link marks
- * that it opens a new tab, so it is not taken for the way out.
+ * that it opens a new tab, so it is not taken for the way out. While it is closed, the toggle's
+ * line holds beside, what the landing page places there.
  */
 export function SignInReasons({
   open,
   onOpenChange,
+  beside,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
+  beside?: ReactNode
 }) {
   const toggle = useRef<HTMLButtonElement>(null)
   const text = useRef<HTMLDivElement>(null)
@@ -57,6 +60,7 @@ export function SignInReasons({
         >
           Why sign in with Google?
         </button>
+        {!open && beside}
         {open && (
           <button
             type="button"
